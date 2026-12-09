@@ -1,0 +1,26 @@
+sample:
+  name: Voice-controlled LED
+common:
+  tags:
+    - audio
+    - tensorflow
+  modules:
+    - tflite-micro
+tests:
+  sample.tensorflow.voice_led:
+    build_only: true
+    platform_allow:
+      - stm32f769i_disco
+    integration_platforms:
+      - stm32f769i_disco
+  sample.tensorflow.voice_led.fixtures:
+    platform_allow:
+      - mps2/an386
+    integration_platforms:
+      - mps2/an386
+    extra_args: VOICE_LED_SELF_TEST=ON
+    harness: console
+    harness_config:
+      type: one_line
+      regex:
+        - "Voice LED fixtures passed"
