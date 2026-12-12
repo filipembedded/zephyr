@@ -38,6 +38,7 @@ _names = [
     'ecpprog',
     'esp32',
     'ezflashcli',
+    'flash_loader',
     'gd32isp',
     'hi3861',
     'hifive1',

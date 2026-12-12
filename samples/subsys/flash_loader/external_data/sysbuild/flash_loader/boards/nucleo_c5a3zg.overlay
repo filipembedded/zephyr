@@ -1,0 +1,11 @@
+/*
+ * SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Temporary, until the B-M2MEM-PACK1 shield gets the fix: the default
+ * XSPI chip select boundary of 3 breaks NOR writes longer than 8 bytes.
+ */
+
+&m2mem_xspi {
+	st,csbound = <0>;
+};

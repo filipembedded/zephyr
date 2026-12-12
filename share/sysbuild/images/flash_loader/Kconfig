@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+config FLASH_LOADER
+	bool "Flash loader image"
+	help
+	  Build a flash loader image for the board: a minimal application with
+	  CONFIG_FLASH_LOADER, linked to run from RAM. It is not flashed: the
+	  flash_loader runner loads it through the debug probe, to program the
+	  parts of the application that are in the flash device with the
+	  ext-nor0 devicetree alias, such as an external NOR flash.

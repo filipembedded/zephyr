@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# Sourced before the driver Kconfig files, so that these defaults take
+# precedence over the ones of the drivers.
+
+if FLASH_LOADER
+
+# Report the real erase granularity of the chip through the page layout,
+# so that the host erases no more than the image needs. The driver still
+# uses the largest erase command that fits.
+configdefault FLASH_MSPI_NOR_LAYOUT_PAGE_SIZE
+	default 4096
+
+endif # FLASH_LOADER

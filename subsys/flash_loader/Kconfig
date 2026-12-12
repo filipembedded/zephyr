@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+menuconfig FLASH_LOADER
+	bool "Flash loader"
+	depends on FLASH
+	depends on FLASH_HAS_PAGE_LAYOUT
+	select FLASH_PAGE_LAYOUT
+	select CRC
+	imply FLASH_JESD216_API
+	imply FLASH_EX_OP_ENABLED
+	help
+	  Program the flash device with the ext-nor0 devicetree alias on behalf
+	  of a host. The host drives the loader through a mailbox in RAM, with
+	  a debug probe and a GDB server. The loader is meant for an image that
+	  runs from RAM: sysbuild builds one with SB_CONFIG_FLASH_LOADER, and
+	  the flash_loader runner of west flash loads and uses it.
+
+if FLASH_LOADER
+
+config FLASH_LOADER_BUF_SIZE
+	int "Size of the data buffer"
+	default 65536
+	help
+	  Size of the buffer in the mailbox, which holds the data of one write
+	  or read command.
+
+config FLASH_LOADER_STACK_SIZE
+	int "Stack size of the loader thread"
+	default 4096
+	help
+	  The flash operations run in the loader thread.
+
+endif # FLASH_LOADER

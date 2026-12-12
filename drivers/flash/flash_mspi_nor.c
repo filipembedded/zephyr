@@ -42,6 +42,9 @@ static void set_up_xfer_with_addr(const struct device *dev,
 static int perform_xfer(const struct device *dev, uint8_t cmd);
 static int cmd_rdsr(const struct device *dev, uint8_t op_code, uint8_t *sr);
 static int wait_until_ready(const struct device *dev, k_timeout_t poll_period);
+#if defined(CONFIG_FLASH_EX_OP_ENABLED)
+static int soft_reset_66_99(const struct device *dev);
+#endif
 static int cmd_wren(const struct device *dev);
 static int cmd_wrsr(const struct device *dev, uint8_t op_code,
 		    uint8_t sr_cnt, uint8_t *sr);
@@ -892,8 +895,9 @@ static int api_ex_op(const struct device *dev, uint16_t code,
 	const struct flash_mspi_nor_config *dev_config = dev->config;
 	int rc;
 
-	if ((dev_config->quirks == NULL) ||
-	    (dev_config->quirks->ex_op == NULL)) {
+	if ((code != FLASH_EX_OP_RESET) &&
+	    ((dev_config->quirks == NULL) ||
+	     (dev_config->quirks->ex_op == NULL))) {
 		return -ENOTSUP;
 	}
 
@@ -902,7 +906,20 @@ static int api_ex_op(const struct device *dev, uint16_t code,
 		return rc;
 	}
 
-	rc = dev_config->quirks->ex_op(dev, code, in, out);
+	if (code == FLASH_EX_OP_RESET) {
+		/* Put the chip back into its power-on state, using the current
+		 * transfer mode. The chip is not set up again afterwards, so
+		 * this is meant to be the last operation on the device, e.g.
+		 * before handing the chip over to other software.
+		 */
+		rc = soft_reset_66_99(dev);
+		if (rc == 0 && dev_config->reset_recovery_us != 0) {
+			k_busy_wait(dev_config->reset_recovery_us);
+		}
+	} else {
+		rc = dev_config->quirks->ex_op(dev, code, in, out);
+	}
+
 	release(dev);
 
 	return rc;
@@ -1742,7 +1759,7 @@ static int gpio_reset(const struct device *dev)
 }
 #endif
 
-#if defined(WITH_SOFT_RESET)
+#if defined(WITH_SOFT_RESET) || defined(CONFIG_FLASH_EX_OP_ENABLED)
 static int soft_reset_66_99(const struct device *dev)
 {
 	const struct flash_mspi_nor_config *dev_config = dev->config;
@@ -1764,7 +1781,9 @@ static int soft_reset_66_99(const struct device *dev)
 
 	return 0;
 }
+#endif
 
+#if defined(WITH_SOFT_RESET)
 static int soft_reset(const struct device *dev)
 {
 	const struct flash_mspi_nor_config *dev_config = dev->config;
